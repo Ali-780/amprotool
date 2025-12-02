@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدير التراخيص - نظام آمن</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔐</text></svg>">
+</head>
+<body>
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="text-center mb-4">
+                    <i class="fas fa-lock fa-4x text-primary"></i>
+                    <h2 class="mt-3">نظام مدير التراخيص</h2>
+                    <p class="text-muted">مدعوم بـ Firebase | نظام آمن</p>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="passwordInput" class="form-label">
+                        <i class="fas fa-key"></i> كلمة المرور
+                    </label>
+                    <div class="input-group">
+                        <input type="password" id="passwordInput" class="form-control" placeholder="أدخل كلمة المرور" onkeypress="if(event.key === 'Enter') login()">
+                        <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="form-text">
+                        كلمة المرور: <span id="hint">780431</span>
+                        <button class="btn btn-sm btn-link" onclick="toggleHint()">إخفاء</button>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button class="btn btn-primary btn-lg" onclick="login()">
+                        <i class="fas fa-sign-in-alt"></i> دخول للنظام
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="showForgotPassword()">
+                        <i class="fas fa-question-circle"></i> نسيت كلمة المرور؟
+                    </button>
+                </div>
+                
+                <div class="mt-3 text-center">
+                    <small class="text-muted" id="attemptsInfo">
+                        محاولات متبقية: <span id="attemptsLeft">5</span>
+                    </small>
+                    <div class="progress mt-1" style="height: 5px;">
+                        <div id="attemptsProgress" class="progress-bar bg-success" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="security-notice mt-4">
+                <p class="small text-center text-muted">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    هذا النظام محمي بكلمة مرور. لا تشارك كلمة المرور مع أي شخص.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <div id="mainContent" class="d-none">
+        <!-- شريط التنقل -->
+        <nav class="navbar navbar-dark bg-primary fixed-top">
+            <div class="container">
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-lock"></i> نظام الآمان
+                    <small class="ms-2">| مدير التراخيص</small>
+                </a>
+                <div class="d-flex">
+                    <button class="btn btn-light btn-sm me-2" onclick="refreshAll()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> خروج
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- المحتوى -->
+        <div class="container mt-5 pt-4">
+            <!-- الإحصائيات -->
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <div class="card stat-card">
+                        <div class="card-body">
+                            <h5><i class="fas fa-database text-primary"></i> قاعدة البيانات 1</h5>
+                            <div class="stat-number" id="stat1">0</div>
+                            <p class="text-muted">عدد المستخدمين</p>
+                            <button class="btn btn-primary btn-sm" onclick="updateStat(1)">
+                                <i class="fas fa-redo"></i> تحديث
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="card stat-card">
+                        <div class="card-body">
+                            <h5><i class="fas fa-database text-success"></i> قاعدة البيانات 2</h5>
+                            <div class="stat-number" id="stat2">0</div>
+                            <p class="text-muted">عدد المستخدمين</p>
+                            <button class="btn btn-success btn-sm" onclick="updateStat(2)">
+                                <i class="fas fa-redo"></i> تحديث
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إنشاء ترخيص جديد -->
+            <div class="card mb-4 create-card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-plus-circle"></i> إنشاء ترخيص جديد</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <input type="text" id="licenseKey" class="form-control" placeholder="🔑 مفتاح الترخيص" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <input type="text" id="userName" class="form-control" placeholder="👤 اسم المستخدم" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <input type="date" id="expiryDate" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <button class="btn btn-success btn-lg" onclick="createLicense()">
+                            <i class="fas fa-save"></i> إنشاء الترخيص
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- البحث -->
+            <div class="card mb-4 search-card">
+                <div class="card-body">
+                    <div class="input-group">
+                        <input type="text" id="searchInput" class="form-control" 
+                               placeholder="🔍 ابحث بالمفتاح أو اسم المستخدم..." 
+                               onkeyup="searchLicenses()">
+                        <span class="input-group-text">
+                            <i class="fas fa-search"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قائمة التراخيص -->
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list"></i> جميع التراخيص
+                        <span class="badge bg-light text-dark" id="totalLicenses">0</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="loading" class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">جاري التحميل...</span>
+                        </div>
+                        <p class="mt-2">جاري تحميل التراخيص...</p>
+                    </div>
+
+                    <div id="licensesList" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- معلومات الجلسة -->
+        <div class="session-info fixed-bottom text-center bg-dark text-white py-1">
+            <small>
+                <i class="fas fa-user-clock"></i>
+                الجلسة تنتهي في: <span id="sessionTimer">30:00</span>
+                | تم الدخول بتاريخ: <span id="loginTime"></span>
+            </small>
+        </div>
+    </div>
+
+    <!-- نافذة نسيت كلمة المرور -->
+    <div class="modal fade" id="forgotPasswordModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-question-circle"></i> استعادة الدخول</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>للدخول للنظام، استخدم كلمة المرور:</p>
+                    <div class="alert alert-primary text-center">
+                        <h3 class="mb-0">780431</h3>
+                        <small class="text-muted">Password: 780431</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مكتبات JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
